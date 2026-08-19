@@ -1,0 +1,2 @@
+# 无第三方依赖（仅 Python 3 标准库）
+# 数据源: chanind/hanzi-writer-data 的 data/all.json (自行下载)
