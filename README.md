@@ -77,6 +77,12 @@ copy HANZI_kvenjoy_minis.gfont "C:\Program Files (x86)\kdraw(x64)\gcodeFonts\"
 - [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) — 汉字笔顺数据（MIT）
 - [hanzi-writer](https://github.com/chanind/hanzi-writer) — 汉字笔顺动画库
 
+## 致谢
+
+- **逆向分析与开发**：Minis（AI 助手，由用户 zlf66 发起并全程参与真机验证）
+- **数据来源**：[hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（MIT，作者 Chanind）
+- 本仓库的格式逆向、坐标校准、缩放调参均在真实设备（派曦 P22 + 奎享雕刻）上验证
+
 ## License
 
 MIT（不含任何奎享/派曦商业数据；使用基底字体需用户自备已授权文件）
