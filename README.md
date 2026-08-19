@@ -79,7 +79,7 @@ copy HANZI_kvenjoy_minis.gfont "C:\Program Files (x86)\kdraw(x64)\gcodeFonts\"
 
 ## 致谢
 
-- **逆向分析与开发**：Minis（AI 助手，由用户 zlf66 发起并全程参与真机验证）
+- **逆向分析与开发**：deepseek-v4-flash（AI 助手 Minis，由用户 ZLF0621 发起并全程参与真机验证）
 - **数据来源**：[hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（MIT，作者 Chanind）
 - 本仓库的格式逆向、坐标校准、缩放调参均在真实设备（派曦 P22 + 奎享雕刻）上验证
 
