@@ -1,3 +1,4 @@
 *.gfont
 *.tmp.zip
 __pycache__/
+dist/
