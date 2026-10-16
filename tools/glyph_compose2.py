@@ -117,6 +117,12 @@ def stretch_x(segs, f):
     return [[(x * f, y) for x, y in s] for s in segs]
 
 
+def squash_x(segs, f, anchor="top"):
+    """绕指定端的 x 压缩水平方向（改斜线倾角），锚点不动——用来把「捺」改陡而保持顶端交叉"""
+    px, _ = _extreme_point(segs, top=(anchor == "top"))
+    return [[(px + (x - px) * f, y) for x, y in s] for s in segs]
+
+
 def arm(h, dx, left=True):
     """一条斜臂：从顶点 (0,0) 出发，高 h、横向跨度 dx 落到左下或右下"""
     base = sized(S(0x2F), h=h)
@@ -208,14 +214,13 @@ def main():
     ib = bbox(R[0x222B])
     R[0x222E] = merge(R[0x222B], circle(0.30 * (ib[3] - ib[1]), cx=-0.02 * hc,
                                         cy=(ib[1] + ib[3]) / 2))                # ∮
-    # ∑ = 上横 + 自己的 >（中腰拐点朝右，与印刷体一致）+ 下横
-    mid = mirror_x(sized(S(0x3C), h=0.95 * hc))
-    topb = bar(w=0.62 * hc, cx=-0.02 * hc, cy=-1.42 * hc)
-    botb = bar(w=0.62 * hc, cx=-0.02 * hc, cy=-0.16 * hc)
-    tb = bbox(topb)
-    mid = translate(mid, tb[0] - bbox(mid)[0] + 2, 0)
-    mid = put(mid, center(mid)[0], -0.80 * hc)
-    R[0x2211] = merge(topb, mid, botb)
+    # ∑ = 自己的 >（中腰拐点朝右）+ 上下横。> 两臂端头钉在横左端、横伸到顶点正上方，都不留缝
+    ytop, ybot = -1.42 * hc, -0.16 * hc
+    mid = pin(sized(mirror_x(S(0x3C)), h=ybot - ytop), 0, ytop, top=True)
+    mb = bbox(mid)
+    cxm, wsum = (mb[0] + mb[2]) / 2, mb[2] - mb[0]
+    R[0x2211] = put(merge(bar(w=wsum, cx=cxm, cy=ytop),
+                          bar(w=wsum, cx=cxm, cy=ybot), mid), 0, (ytop + ybot) / 2)
     # ∏ = 上横 + 两条竖
     yt, yb = -1.40 * hc, -0.12 * hc
     R[0x220F] = merge(bar(w=0.72 * hc, cx=0, cy=yt),
@@ -244,13 +249,12 @@ def main():
                       bar(w=0.40 * hc, cx=0.24 * hc, cy=-0.62 * hc))           # σ
     R[0x03B4] = merge(put(sized(S(0x6F), h=0.48 * hc), -0.05 * hc, -0.12 * hc),
                       steep(0.95 * hc, angle_squish=1.5, cx=0.09 * hc, cy=-0.82 * hc))  # δ
-    # λ = 汉字「入」：短撇 + 长捺，本就是 λ 的结构（右捺压低改陡）
-    ru = S(0x5165)
+    # λ = 汉字「入」：短撇 + 长捺。整体缩放保留顶端两笔的交叉（出头），只把捺改陡
+    ru = sized(S(0x5165), h=1.16 * hc)
     pie = min(ru, key=lambda s: w_of([s]))       # 撇
     na = max(ru, key=lambda s: w_of([s]))        # 捺
-    ap = (0, -1.08 * hc)
-    R[0x03BB] = merge(pin(sized([pie], h=0.82 * hc), ap[0], ap[1]),
-                      pin(sized([na], h=1.12 * hc, squish=0.42), ap[0], ap[1]))
+    na = squash_x([na], 0.62, "top")[0]          # 绕顶端压缩，顶端交叉不动
+    R[0x03BB] = put([pie, na], 0, -0.55 * hc)
     u = put(sized(S(0x75), h=0.86 * hc), 0, -0.40 * hc)
     R[0x03BC] = merge(u, vbar(0.62 * hc, bbox(u)[0] + 0.03 * hc, bbox(u)[3] - 0.10 * hc))  # μ
     n = put(sized(S(0x6E), h=0.86 * hc), 0, -0.40 * hc)
@@ -265,12 +269,12 @@ def main():
     R[0x03A0] = merge(bar(0.72 * hc, 0, -1.02 * hc),
                       vbar(0.98 * hc, -0.28 * hc, -0.52 * hc),
                       vbar(0.98 * hc, 0.28 * hc, -0.52 * hc))                  # Π
-    tb2 = bar(0.60 * hc, -0.02 * hc, -1.02 * hc)
-    bb2 = bar(0.60 * hc, -0.02 * hc, -0.08 * hc)
-    in2 = mirror_x(sized(S(0x3C), h=0.62 * hc))          # > 而非 <：中腰拐点朝右
-    in2 = translate(in2, bbox(tb2)[0] - bbox(in2)[0] + 2, 0)
-    in2 = put(in2, center(in2)[0], -0.55 * hc)
-    R[0x03A3] = merge(tb2, in2, bb2)                                          # Σ
+    ytop2, ybot2 = -1.02 * hc, -0.08 * hc
+    in2 = pin(sized(mirror_x(S(0x3C)), h=ybot2 - ytop2), 0, ytop2, top=True)  # > 而非 <
+    b2 = bbox(in2)
+    cx2, w2 = (b2[0] + b2[2]) / 2, b2[2] - b2[0]
+    R[0x03A3] = put(merge(bar(w2, cx2, ytop2), bar(w2, cx2, ybot2), in2),
+                    0, (ytop2 + ybot2) / 2)                                   # Σ
 
     # ===== 相似 / 全等 / 恒等 =====
     waves = sorted(S(0x2248), key=lambda s: bbox([s])[1])
@@ -289,31 +293,40 @@ def main():
     R[0x221D] = put(rot90(sized(S(0x3B1), h=0.54 * hc)), 0, -0.52 * hc)        # ∝ ← α 转 90°
 
     # ===== 箭头 =====
-    def arrow(direction, L=0.98 * hc, head=0.32 * hc):
-        shaft = bar(L, 0, 0) if direction in ("right", "left") else vbar(L, 0, 0)
-        hd = arrow_head(head, 0, 0, direction)
-        sb = bbox(shaft)
-        if direction == "right":
-            hd = put(hd, sb[2] - 0.04 * hc, (sb[1] + sb[3]) / 2)
-        elif direction == "left":
-            hd = put(hd, sb[0] + 0.04 * hc, (sb[1] + sb[3]) / 2)
-        elif direction == "up":
-            hd = put(hd, (sb[0] + sb[2]) / 2, sb[1] + 0.04 * hc)
-        else:
-            hd = put(hd, (sb[0] + sb[2]) / 2, sb[3] - 0.04 * hc)
-        return put(merge(shaft, hd), 0, -0.48 * hc)
-
-    R[0x2192] = arrow("right")
-    R[0x2190] = arrow("left")
-    R[0x2191] = arrow("up")
-    R[0x2193] = arrow("down")
-    R[0x2194] = merge(mirror_x(R[0x2192]), R[0x2192])                          # ↔
     eqs = sorted(S(0x3D), key=lambda s: center([s])[1])
-    gap = max(center([eqs[1]])[1] - center([eqs[0]])[1], 0.10 * hc)   # 沿用自己等号的双线间距
+    gap = max(center([eqs[1]])[1] - center([eqs[0]])[1], 0.10 * hc)   # 沿用本库等号的双线间距
     ymid = -0.48 * hc
-    R[0x21D2] = merge(bar(0.98 * hc, 0, ymid - gap / 2), bar(0.98 * hc, 0, ymid + gap / 2),
-                      put(arrow_head(max(gap * 1.4, 0.30 * hc), 0, 0, "right"), 0.50 * hc, ymid))   # ⇒
-    R[0x21D4] = merge(R[0x21D2], mirror_x(R[0x21D2]))                          # ⇔
+    L = 0.98 * hc
+
+    def head_at(direction, span, tip):
+        """造箭头头部并归一到竖向跨度 span；right/left 时 tip 是箭尖 x 坐标，up/down 时是 y 坐标"""
+        hd = sized(arrow_head(span * 2.0, 0, 0, direction), h=span)
+        b = bbox(hd)
+        cy = (b[1] + b[3]) / 2
+        cx = (b[0] + b[2]) / 2
+        if direction == "right":
+            return translate(hd, tip - b[2], ymid - cy)
+        if direction == "left":
+            return translate(hd, tip - b[0], ymid - cy)
+        if direction == "up":
+            return translate(hd, -cx, tip - b[1])
+        return translate(hd, -cx, tip - b[3])
+
+    tipx = L / 2 + 0.06 * hc                       # 箭尖伸出横线端头
+    R[0x2192] = merge(bar(L, 0, ymid), head_at("right", 0.42 * hc, tipx))
+    R[0x2190] = merge(bar(L, 0, ymid), head_at("left", 0.42 * hc, -tipx))
+    R[0x2191] = merge(vbar(L, 0, ymid), head_at("up", 0.42 * hc, ymid - L / 2 - 0.06 * hc))
+    R[0x2193] = merge(vbar(L, 0, ymid), head_at("down", 0.42 * hc, ymid + L / 2 + 0.06 * hc))
+    # ↔ ⇒ ⇔：横线只留一份，两端各自装箭头（不再整字镜像，避免横线错位重叠）
+    hspan = gap + 0.14 * hc                        # 双线箭头：头部竖向上超出两条横线
+    R[0x2194] = merge(bar(L, 0, ymid),
+                      head_at("right", 0.42 * hc, tipx),
+                      head_at("left", 0.42 * hc, -tipx))                          # ↔
+    R[0x21D2] = merge(bar(L, 0, ymid - gap / 2), bar(L, 0, ymid + gap / 2),
+                      head_at("right", hspan, tipx))                              # ⇒
+    R[0x21D4] = merge(bar(L, 0, ymid - gap / 2), bar(L, 0, ymid + gap / 2),
+                      head_at("right", hspan, tipx),
+                      head_at("left", hspan, -tipx))                              # ⇔
 
     # ---------------- 写入 ----------------
     changed = 0
