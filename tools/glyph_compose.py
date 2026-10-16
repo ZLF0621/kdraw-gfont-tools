@@ -129,10 +129,11 @@ def main():
     print(f"数字0参考框: {W0:.0f}x{H0:.0f}  y[{DIGIT_TOP:.0f},{DIGIT_BOT:.0f}]")
 
     sub_scale, sup_scale = 0.52, 0.50
-    # 位置按本字库自身的居中习惯定：汉字/数字中心 x≈+11、宽约 364，右边界约 +193
+    # 上下标是独立字符、占自己的一格，所以必须按「尾随标记」的惯例画在字格左半部，
+    # 才能跟上一个字贴合（官方字库里 ° ′ ″ 。、 全是这个画法：陈继世 ° 中心 x=-132、′ -178）。
     sub_cy = -55          # 下沉（基线下沿附近）
-    sup_cy = -325         # 上抬（贴顶）
-    off_x = 150           # 偏右，落在字格右部
+    sup_cy = -300         # 上抬（贴着底字头部）
+    off_x = -250          # 左置：在 500 步进下，标记正好落在前一个字右缘后面
 
     recipes = {}
 
@@ -164,8 +165,13 @@ def main():
 
     recipes[0x00BD] = frac(0x31, 0x32)      # ½
     recipes[0x00BC] = frac(0x31, 0x34)      # ¼
+    recipes[0x00BE] = frac(0x33, 0x34)      # ¾
     recipes[0x2153] = frac(0x31, 0x33)      # ⅓
     recipes[0x2154] = frac(0x32, 0x33)      # ⅔
+    recipes[0x215B] = frac(0x31, 0x38)      # ⅛
+    recipes[0x215C] = frac(0x33, 0x38)      # ⅜
+    recipes[0x215D] = frac(0x35, 0x38)      # ⅝
+    recipes[0x215E] = frac(0x37, 0x38)      # ⅞
 
     # ---- 字母派生 ----
     recipes[0x2203] = mirror_x(own(0x45))            # ∃ ← E 水平镜像
@@ -208,6 +214,9 @@ def main():
     recipes[0x2286] = merge(C, under)                     # ⊆
     sl = fit_height(slash, 1.45 * ch)
     recipes[0x2209] = merge(C, bar, sl)                   # ∉
+    recipes[0x2282] = merge(C)                            # ⊂ ← 就是自己的 C
+    recipes[0x2283] = mirror_x(merge(C))                  # ⊃ ← C 水平镜像
+    recipes[0x2287] = merge(mirror_x(merge(C)), under)    # ⊇ ← 镜像 C + 下横
 
     # ---- ∅ ← 0 + 斜杠 ----
     zero = own(0x30)
