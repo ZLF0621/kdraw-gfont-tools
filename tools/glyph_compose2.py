@@ -11,6 +11,7 @@
   `A` 是连写一笔（腿拆不开），所以三角/箭头一律用斜线拼，不用 A。
 """
 import io
+import math
 import os
 import struct
 import sys
@@ -174,10 +175,12 @@ def main():
     hc = h_of(S(0x45))      # 大写字母高度（E = 269）
 
     # ===== 几何 =====
-    # ∠ = 底横 + 约 55° 斜线，斜线底端（顶点）落在横画左端
+    # ∠ = 底横 + 约 55° 斜线，斜线**底端**落在横画左端，向上偏右（/ 方向）
     base = bar(w=1.00 * hc, cx=0, cy=-0.13 * hc)
     bb = bbox(base)
-    ray = pin(rotate180(arm(1.02 * hc, 0.74 * hc, left=True)), bb[0] + 2, bb[3] - 2, top=False)
+    ray = sized(S(0x2F), h=1.02 * hc)
+    ray = stretch_x(ray, (1.02 * hc / math.tan(math.radians(55))) / max(w_of(ray), 1e-6))
+    ray = pin(ray, bb[0] + 2, bb[3] - 2, top=False)      # 钉住斜线的下端（左下）
     R[0x2220] = merge(base, ray)
 
     # ⊥ = 竖 + 底部横
@@ -198,16 +201,21 @@ def main():
     R[0x0394] = merge(lam, bar(w=w_of(lam) * 1.0, cx=0, cy=bbox(lam)[3] + 2))   # Δ
 
     # ===== 微积分 / 求和 =====
-    integral = sized(S(0x53), h=1.62 * hc, squish=0.62)        # ∫ ← S 拉长压窄
+    # ∫ = 自己的 f 去掉那一横，再拉长压窄（f 的弯画自带上下钩，比 S 像积分号）
+    fst = sorted(S(0x66), key=lambda s: h_of([s]), reverse=True)
+    integral = sized([fst[0]], h=1.60 * hc, squish=0.66)
     R[0x222B] = put(integral, 0, -0.34 * hc)
     ib = bbox(R[0x222B])
     R[0x222E] = merge(R[0x222B], circle(0.30 * (ib[3] - ib[1]), cx=-0.02 * hc,
                                         cy=(ib[1] + ib[3]) / 2))                # ∮
-    # ∑ = 上横 + 自己的 < + 下横
-    mid = sized(S(0x3C), h=0.95 * hc)
-    R[0x2211] = merge(bar(w=0.62 * hc, cx=-0.02 * hc, cy=-1.42 * hc),
-                      put(mid, 0.03 * hc, -0.80 * hc),
-                      bar(w=0.62 * hc, cx=-0.02 * hc, cy=-0.16 * hc))
+    # ∑ = 上横 + 自己的 >（中腰拐点朝右，与印刷体一致）+ 下横
+    mid = mirror_x(sized(S(0x3C), h=0.95 * hc))
+    topb = bar(w=0.62 * hc, cx=-0.02 * hc, cy=-1.42 * hc)
+    botb = bar(w=0.62 * hc, cx=-0.02 * hc, cy=-0.16 * hc)
+    tb = bbox(topb)
+    mid = translate(mid, tb[0] - bbox(mid)[0] + 2, 0)
+    mid = put(mid, center(mid)[0], -0.80 * hc)
+    R[0x2211] = merge(topb, mid, botb)
     # ∏ = 上横 + 两条竖
     yt, yb = -1.40 * hc, -0.12 * hc
     R[0x220F] = merge(bar(w=0.72 * hc, cx=0, cy=yt),
@@ -236,8 +244,13 @@ def main():
                       bar(w=0.40 * hc, cx=0.24 * hc, cy=-0.62 * hc))           # σ
     R[0x03B4] = merge(put(sized(S(0x6F), h=0.48 * hc), -0.05 * hc, -0.12 * hc),
                       steep(0.95 * hc, angle_squish=1.5, cx=0.09 * hc, cy=-0.82 * hc))  # δ
-    # λ = 短左臂 + 长右臂，共用顶点（右臂越过交点拖下去）
-    R[0x03BB] = pin(v_shape(1.28 * hc, 0.90 * hc, left_h=0.88 * hc)[0], 0, -0.98 * hc)
+    # λ = 汉字「入」：短撇 + 长捺，本就是 λ 的结构（右捺压低改陡）
+    ru = S(0x5165)
+    pie = min(ru, key=lambda s: w_of([s]))       # 撇
+    na = max(ru, key=lambda s: w_of([s]))        # 捺
+    ap = (0, -1.08 * hc)
+    R[0x03BB] = merge(pin(sized([pie], h=0.82 * hc), ap[0], ap[1]),
+                      pin(sized([na], h=1.12 * hc, squish=0.42), ap[0], ap[1]))
     u = put(sized(S(0x75), h=0.86 * hc), 0, -0.40 * hc)
     R[0x03BC] = merge(u, vbar(0.62 * hc, bbox(u)[0] + 0.03 * hc, bbox(u)[3] - 0.10 * hc))  # μ
     n = put(sized(S(0x6E), h=0.86 * hc), 0, -0.40 * hc)
@@ -252,9 +265,12 @@ def main():
     R[0x03A0] = merge(bar(0.72 * hc, 0, -1.02 * hc),
                       vbar(0.98 * hc, -0.28 * hc, -0.52 * hc),
                       vbar(0.98 * hc, 0.28 * hc, -0.52 * hc))                  # Π
-    R[0x03A3] = merge(bar(0.60 * hc, -0.02 * hc, -1.02 * hc),
-                      put(sized(S(0x3C), h=0.62 * hc), 0.03 * hc, -0.55 * hc),
-                      bar(0.60 * hc, -0.02 * hc, -0.08 * hc))                  # Σ
+    tb2 = bar(0.60 * hc, -0.02 * hc, -1.02 * hc)
+    bb2 = bar(0.60 * hc, -0.02 * hc, -0.08 * hc)
+    in2 = mirror_x(sized(S(0x3C), h=0.62 * hc))          # > 而非 <：中腰拐点朝右
+    in2 = translate(in2, bbox(tb2)[0] - bbox(in2)[0] + 2, 0)
+    in2 = put(in2, center(in2)[0], -0.55 * hc)
+    R[0x03A3] = merge(tb2, in2, bb2)                                          # Σ
 
     # ===== 相似 / 全等 / 恒等 =====
     waves = sorted(S(0x2248), key=lambda s: bbox([s])[1])
@@ -292,8 +308,11 @@ def main():
     R[0x2191] = arrow("up")
     R[0x2193] = arrow("down")
     R[0x2194] = merge(mirror_x(R[0x2192]), R[0x2192])                          # ↔
-    R[0x21D2] = merge(bar(0.98 * hc, 0, -0.62 * hc), bar(0.98 * hc, 0, -0.34 * hc),
-                      put(arrow_head(0.32 * hc, 0, 0, "right"), 0.50 * hc, -0.48 * hc))  # ⇒
+    eqs = sorted(S(0x3D), key=lambda s: center([s])[1])
+    gap = max(center([eqs[1]])[1] - center([eqs[0]])[1], 0.10 * hc)   # 沿用自己等号的双线间距
+    ymid = -0.48 * hc
+    R[0x21D2] = merge(bar(0.98 * hc, 0, ymid - gap / 2), bar(0.98 * hc, 0, ymid + gap / 2),
+                      put(arrow_head(max(gap * 1.4, 0.30 * hc), 0, 0, "right"), 0.50 * hc, ymid))   # ⇒
     R[0x21D4] = merge(R[0x21D2], mirror_x(R[0x21D2]))                          # ⇔
 
     # ---------------- 写入 ----------------
