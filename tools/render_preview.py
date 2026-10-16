@@ -52,14 +52,13 @@ def cell_svg(cps, idx, ox, oy):
                  f'fill="none" stroke="#dddddd" stroke-width="1"/>')
     parts.append(f'<line x1="{ox:.1f}" y1="{oy + CELL:.1f}" x2="{ox + CELL:.1f}" y2="{oy + CELL:.1f}" '
                  f'stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4 4"/>')
-    if segs:
-        for s in segs:
+    for stroke_group, color, width in ((REF_SEGS, "#c8c8c8", 1.6), (segs, "#111111", 2.4)):
+        if not stroke_group:
+            continue
+        for s in stroke_group:
             pts = " ".join(f"{ox + (x + FRAME / 2) * K:.1f},{oy + (y + FRAME) * K:.1f}" for x, y in s)
-            parts.append(f'<polyline points="{pts}" fill="none" stroke="#111111" '
-                         f'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
-    else:
-        parts.append(f'<text x="{ox + CELL / 2:.0f}" y="{oy + CELL / 2:.0f}" font-size="16" '
-                     f'fill="#cc0000" text-anchor="middle">缺</text>')
+            parts.append(f'<polyline points="{pts}" fill="none" stroke="{color}" '
+                         f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>')
     txt = chr(cp) if 0x20 < cp < 0x3000 else ""
     parts.append(f'<text x="{ox + CELL / 2:.0f}" y="{oy + CELL + 16:.0f}" font-size="12" '
                  f'fill="#666666" text-anchor="middle">{txt} U+{cp:04X}</text>')
@@ -67,7 +66,7 @@ def cell_svg(cps, idx, ox, oy):
 
 
 def main():
-    global GLYPHS
+    global GLYPHS, REF_SEGS
     if len(sys.argv) < 3:
         print(__doc__)
         return 1
@@ -75,14 +74,16 @@ def main():
     cols = 8
     if "--cols" in sys.argv:
         cols = int(sys.argv[sys.argv.index("--cols") + 1])
+    ref_cp = None
+    if "--ref" in sys.argv:
+        ref_cp = int(sys.argv[sys.argv.index("--ref") + 1], 0)
+    skip = set()
+    for flag in ("--cols", "--ref"):
+        if flag in sys.argv:
+            skip.add(sys.argv.index(flag) + 1)
     cps = []
-    skip_next = False
-    for a in sys.argv[3:]:
-        if skip_next:
-            skip_next = False
-            continue
-        if a == "--cols":
-            skip_next = True
+    for i, a in enumerate(sys.argv[3:], start=3):
+        if i in skip or a in ("--cols", "--ref"):
             continue
         if a.isdigit():
             cps.append(int(a))
@@ -90,6 +91,7 @@ def main():
             cps.append(int(a, 16))
     p = path if os.path.isabs(path) else os.path.join(FONT_DIR, path)
     GLYPHS = load(p)
+    REF_SEGS = GLYPHS.get(ref_cp) if ref_cp else None
     rows = (len(cps) + cols - 1) // cols
     w = cols * CELL + 20
     h = rows * (CELL + LABEL) + 20
@@ -108,5 +110,6 @@ def main():
 
 
 GLYPHS = {}
+REF_SEGS = None
 if __name__ == "__main__":
     main()
