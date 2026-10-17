@@ -317,16 +317,22 @@ def main():
     R[0x2190] = merge(bar(L, 0, ymid), head_at("left", 0.42 * hc, -tipx))
     R[0x2191] = merge(vbar(L, 0, ymid), head_at("up", 0.42 * hc, ymid - L / 2 - 0.06 * hc))
     R[0x2193] = merge(vbar(L, 0, ymid), head_at("down", 0.42 * hc, ymid + L / 2 + 0.06 * hc))
-    # ↔ ⇒ ⇔：横线只留一份，两端各自装箭头（不再整字镜像，避免横线错位重叠）
-    hspan = gap + 0.14 * hc                        # 双线箭头：头部竖向上超出两条横线
+    # ↔ = 单横 + 两端箭头
     R[0x2194] = merge(bar(L, 0, ymid),
                       head_at("right", 0.42 * hc, tipx),
-                      head_at("left", 0.42 * hc, -tipx))                          # ↔
-    R[0x21D2] = merge(bar(L, 0, ymid - gap / 2), bar(L, 0, ymid + gap / 2),
-                      head_at("right", hspan, tipx))                              # ⇒
-    R[0x21D4] = merge(bar(L, 0, ymid - gap / 2), bar(L, 0, ymid + gap / 2),
-                      head_at("right", hspan, tipx),
-                      head_at("left", hspan, -tipx))                              # ⇔
+                      head_at("left", 0.42 * hc, -tipx))
+    # 双线箭头：> 整体落在横线右端之外（臂不穿过横线，见手写样例）
+    for cp, both, Ld, hs in ((0x21D2, False, 0.90 * hc, gap * 2.5),
+                             (0x21D4, True, 0.72 * hc, gap * 2.0)):
+        H0 = put(sized(arrow_head(hs * 2.0, 0, 0, "right"), h=hs), 0, 0)   # 居中在原点、指向右
+        hw = w_of(H0)
+        yt2, yb2 = ymid - gap / 2, ymid + gap / 2
+        xbar = Ld / 2
+        right = translate(H0, xbar + 3 + hw / 2, ymid)
+        segs = [bar(Ld, 0, yt2), bar(Ld, 0, yb2), right]
+        if both:
+            segs.append(translate(mirror_x(H0), -(xbar + 3) - hw / 2, ymid))
+        R[cp] = put(merge(*segs), 0, ymid)
 
     # ---------------- 写入 ----------------
     changed = 0
