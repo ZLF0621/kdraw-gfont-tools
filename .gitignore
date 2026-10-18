@@ -3,3 +3,6 @@
 __pycache__/
 dist/
 archive/
+re/
+tools/header_java/apptree/
+tools/header_java/decout/
