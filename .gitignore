@@ -1,3 +1,4 @@
+target/
 *.gfont
 *.tmp.zip
 __pycache__/

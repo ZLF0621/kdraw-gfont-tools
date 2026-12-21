@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字房 · kdraw-gfont</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app" data-theme="paper" data-view="home">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-seal">字</span>
+      <div class="brand-text">
+        <b>字房</b>
+        <small>kdraw-gfont</small>
+      </div>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button data-act="nav" data-arg="home" class="active">启动台</button>
+      <button data-act="nav" data-arg="work">字库工作台</button>
+      <button data-act="nav" data-arg="build">制字流水线</button>
+      <button data-act="nav" data-arg="compare">对位台</button>
+      <button data-act="nav" data-arg="verify">校验</button>
+      <button data-act="nav" data-arg="coverage">覆盖矩阵</button>
+    </nav>
+    <div class="top-right">
+      <button class="lib-chip" data-act="change-library" title="切换字库目录">
+        <span class="lib-dot"></span>
+        <span id="libraryLabel">未选择目录</span>
+      </button>
+      <button class="icon-btn" data-act="toggle-theme" title="切换纸色 / 青瓷配色">
+        <span id="themeLabel">纸色</span>
+      </button>
+    </div>
+  </header>
+  <main id="stage" class="stage"></main>
+  <footer class="statusbar">
+    <div id="statusLeft">就绪</div>
+    <div id="statusRight">WebView2 · v0.2.0</div>
+  </footer>
+  <div id="toast" class="toast"></div>
+  <div id="modalRoot" class="modal-root"></div>
+  <div id="busy" class="busy hidden"><div class="busy-box"><span class="spinner"></span><b id="busyText">正在处理…</b></div></div>
+</div>
+<script>
+(function () {
+  function sendError(message, src, line, col, stack) {
+    try {
+      if (!window.ipc || !window.ipc.postMessage) return;
+      window.ipc.postMessage(JSON.stringify({ id: 0, cmd: '__js_error', args: { message: String(message), src: String(src || ''), line: line || 0, col: col || 0, stack: String(stack || '') } }));
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) { sendError(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
+  window.addEventListener('unhandledrejection', function (e) { sendError('UNHANDLED ' + (e.reason && (e.reason.message || e.reason)), '', 0, 0, e.reason && e.reason.stack); });
+})();
+</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

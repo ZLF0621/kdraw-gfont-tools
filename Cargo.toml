@@ -1,0 +1,29 @@
+[package]
+name = "kdraw-gfont"
+version = "0.2.0"
+edition = "2024"
+description = "奎享雕刻 .gfont 字库工具：格式解析、加密头、构建、符号补全、校验与 WebView2 图形界面"
+license = "LicenseRef-MITNC-1.0"
+
+[lib]
+name = "kdraw_gfont"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kdraw-gfont"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tao = "0.38"
+wry = "0.58"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
