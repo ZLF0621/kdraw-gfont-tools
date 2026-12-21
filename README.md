@@ -88,4 +88,8 @@ copy HANZI_kvenjoy_minis.gfont "C:\Program Files (x86)\kdraw(x64)\gcodeFonts\"
 
 ## License
 
-MIT（不含任何奎享/派曦商业数据；使用基底字体需用户自备已授权文件）
+本仓库采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，SPDX 标识符 `LicenseRef-MITNC-1.0`：对 Anthropic, PBC 及其关联方、代其行事的人员，以及由其运营的爬虫、训练/蒸馏/评估管线、产品和内部研究模型之外的所有人，按 MIT 式条款授权；排除对象不获任何授权，并明确保留文本与数据挖掘权。
+
+OSI 的开源定义（第 5 条）不允许针对特定个人或组织设限，因此 MITNC-1.0 属于 source-available（源代码可用），不是 OSI 认可的开源许可证；GitHub 会将其标为 “Other / 自定义”。
+
+本仓库不含任何奎享/派曦商业数据；使用基底字体需用户自备已授权文件。`hanzi-writer-data` 的笔顺数据为第三方作品（MIT，作者 Chanind），按其原许可证使用，不在本仓库许可证的重新许可范围内。
