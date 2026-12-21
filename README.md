@@ -1,5 +1,7 @@
 # kdraw-gfont-tools — 奎享雕刻自定义字库制作工具
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 逆向破解了奎享雕刻（派曦写字机上位机软件）的 `.gfont` 字体格式，提供一套**从 hanzi-writer 标准笔顺数据生成可用的 gfont 字库**的开源管线。
 
 **效果**：生成的字库在奎享雕刻中正常显示/书写，名字可自定义（HANZI），缩放与内置字体一致，支持 9700+ 汉字（标准楷书笔顺）。
